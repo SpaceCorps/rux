@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP server — rux docs</title>
+<meta name="description" content="Use rux from AI agents over the Model Context Protocol.">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="MCP server — rux docs">
+<meta property="og:description" content="Use rux from AI agents over the Model Context Protocol.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>document.documentElement.className+=' js'</script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="../index.html" aria-label="rux home"><span class="mark" aria-hidden="true">r</span><span>rux<span class="cur" aria-hidden="true">_</span></span></a>
+<nav class="nav" aria-label="Main">
+<a href="../docs/index.html">Guide</a>
+<a href="../docs/commands.html">Commands</a>
+<a href="../docs/config.html">Config</a>
+<a href="../docs/mcp.html" aria-current="page">MCP</a>
+<a class="gh" href="https://github.com/spacecorps/rux">GitHub</a>
+</nav></div></header>
+<main id="main"><div class="wrap docs"><aside class="sidebar"><nav aria-label="Documentation"><h4>Docs</h4><ul><li><a href="index.html">Getting started</a></li><li><a href="commands.html">Commands</a></li><li><a href="config.html">Configuration</a></li><li><a href="mcp.html" aria-current="page">MCP server</a></li><li><a href="how-it-works.html">How it works</a></li></ul></nav></aside><article class="prose">
+<h1>MCP server</h1>
+<p class="lead"><code>rux mcp</code> runs a Model Context Protocol server (JSON-RPC 2.0 over stdio), so agents can check, build and test your project without parsing raw compiler output.</p>
+<h2>Set up</h2>
+<p>Claude Code:</p>
+<pre class="code"><code>claude mcp add rux -- rux mcp</code></pre>
+<p>Any other MCP client, in its JSON configuration:</p>
+<pre class="code"><code>{
+  "mcpServers": {
+    "rux": {
+      "command": "rux",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre>
+<h2>Tools</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Tool</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>rux_check</code></td><td><code>cargo fmt --check</code> + <code>cargo clippy --all-targets</code>, returning a structured report. Args: <code>cwd</code>, <code>args</code>, <code>fix</code>.</td></tr><tr><td><code>rux_build</code></td><td>Build the project. Args: <code>cwd</code>, <code>args</code>.</td></tr><tr><td><code>rux_test</code></td><td>Run tests. Args: <code>cwd</code>, <code>args</code>.</td></tr><tr><td><code>rux_lint</code></td><td>Run clippy. Args: <code>cwd</code>, <code>args</code>.</td></tr><tr><td><code>rux_status</code></td><td>Report store size against budget, and installed toolchains. Arg: <code>cwd</code>.</td></tr><tr><td><code>rux_gc</code></td><td>Evict least-recently-used entries from the store. Args: <code>max</code>, <code>dry_run</code>.</td></tr></tbody></table></div>
+<p><code>cwd</code> is the optional project directory to operate in. <code>rux_check</code> with <code>fix</code> applies formatting and clippy fixes. A failing report is returned with the MCP <code>isError</code> flag set.</p>
+<h2>Output</h2>
+<p>Each tool returns the same JSON report as <code>--json</code> on the command line, as text content: <code>ok</code>, <code>toolchain</code>, a list of <code>steps</code>, and <code>duration_ms</code>. Each step has <code>name</code>, <code>ok</code>, <code>errors</code>, <code>warnings</code>, <code>duration_ms</code>, <code>diagnostics</code> (level, code, message, file, line, col), <code>diagnostics_truncated</code> and, when useful, <code>output_tail</code>. Diagnostics are deduplicated and capped at 50 per step, so an agent's context is not flooded by a noisy build.</p>
+<pre class="code"><code>{"ok":false,"toolchain":"stable","steps":[{"name":"clippy","ok":false,"errors":1,"warnings":0,"duration_ms":78,"diagnostics":[{"level":"error","code":"E0308","message":"mismatched types","file":"src/main.rs","line":2,"col":22}],"diagnostics_truncated":false}],"duration_ms":119}</code></pre>
+<div class="callout"><p><strong>Why this helps with disk space.</strong> Agents often build in many git worktrees. With the default <code>shared</code> target mode those worktrees share one build directory, and the store stays under its size budget.</p></div>
+<div class="pager"><a href="config.html">&larr; Configuration</a><a href="how-it-works.html">How it works &rarr;</a></div></article></div></main><footer class="site-footer"><div class="wrap">
+<div><a class="brand" href="../index.html" style="font-size:1.1rem"><span class="mark" aria-hidden="true">r</span><span>rux</span></a>
+<p style="margin-top:10px">&copy; 2026 SpaceCorps and rux contributors. Released under the MIT License.</p></div>
+<nav aria-label="Footer">
+<a href="../docs/index.html">Guide</a>
+<a href="../docs/commands.html">Commands</a>
+<a href="../docs/config.html">Config</a>
+<a href="../docs/mcp.html">MCP</a>
+<a href="https://github.com/spacecorps/rux">GitHub</a>
+<a href="https://github.com/spacecorps/rux/blob/main/LICENSE">License</a>
+</nav></div></footer>
+</body></html>

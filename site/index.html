@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rux — The Unified Toolchain for Rust</title>
+<meta name="description" content="rux manages your Rust toolchain, a size-capped shared build cache and everyday commands with one tool, built for humans and AI agents.">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="rux — The Unified Toolchain for Rust">
+<meta property="og:description" content="rux manages your Rust toolchain, a size-capped shared build cache and everyday commands with one tool, built for humans and AI agents.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.className+=' js'</script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="index.html" aria-label="rux home"><span class="mark" aria-hidden="true">r</span><span>rux<span class="cur" aria-hidden="true">_</span></span></a>
+<nav class="nav" aria-label="Main">
+<a href="docs/index.html">Guide</a>
+<a href="docs/commands.html">Commands</a>
+<a href="docs/config.html">Config</a>
+<a href="docs/mcp.html">MCP</a>
+<a class="gh" href="https://github.com/spacecorps/rux">GitHub</a>
+</nav></div></header>
+
+<main id="main">
+<div class="hero"><div class="wrap">
+<span class="badge"><i></i>rux 0.1 &mdash; early access</span>
+<h1>The Unified Toolchain for <em>Rust</em></h1>
+<p class="lead">Manage your Rust toolchain, your build cache and your everyday commands with one tool &mdash; built for humans and AI agents.</p>
+<div class="cta">
+<a class="btn primary" href="docs/index.html">Get started</a>
+<a class="btn" href="https://github.com/spacecorps/rux">View on GitHub</a>
+</div>
+<p class="fine">Free and open source under the MIT license.</p>
+
+<div class="install" data-tabs>
+<div class="bar"><div class="tablist" role="tablist" aria-label="Install method">
+<button role="tab" type="button" aria-selected="true" aria-controls="ins-curl">curl</button>
+<button role="tab" type="button" aria-selected="false" aria-controls="ins-src">from source</button>
+</div></div>
+<div class="pane" role="tabpanel" id="ins-curl"><span class="nojs-label">install script</span>
+<div class="row"><code id="cmd-curl">curl -fsSL https://raw.githubusercontent.com/spacecorps/rux/main/install.sh | sh</code><button class="copy js-only" type="button" data-copy-target="cmd-curl" aria-label="Copy install command">Copy</button></div></div>
+<div class="pane" role="tabpanel" id="ins-src"><span class="nojs-label">from source</span>
+<div class="row"><code id="cmd-src">cargo install --git https://github.com/spacecorps/rux</code><button class="copy js-only" type="button" data-copy-target="cmd-src" aria-label="Copy install command">Copy</button></div></div>
+</div>
+</div></div>
+
+<section class="alt" id="toolchain"><div class="wrap">
+<div class="split reveal">
+<div>
+<p class="eyebrow">Toolchains</p>
+<h2>Manages your toolchain</h2>
+<p>rux reads your project's <code>rust-toolchain.toml</code> and makes sure the right Rust is there. If it is not installed, rux fetches it from the official Rust distribution servers and verifies the SHA-256 checksum from the channel manifest before anything is unpacked.</p>
+<ul class="ticks">
+<li><strong>Per-project versions.</strong> Stable, beta, nightly, an exact version like <code>1.85.0</code>, or a dated nightly.</li>
+<li><strong>No rustup required.</strong> rux downloads and manages toolchains itself, including clippy, rustfmt and rust-analyzer.</li>
+<li><strong>Predictable resolution.</strong> Environment override, then <code>rust-toolchain.toml</code>, then your global default, then stable.</li>
+</ul>
+</div>
+<div><div class="term"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>rux install stable</span></div>
+<pre><code><span class="p">$</span> rux install stable
+rux: resolving stable (aarch64-apple-darwin)
+rux: downloading 6 components for rustc 1.99.1 (58cf8f9c3 2026-10-13)
+rux:   verified rustfmt-preview (1.4 MB)
+rux:   verified cargo (8.5 MB)
+rux:   verified clippy-preview (2.7 MB)
+rux:   verified rust-analyzer-preview (7.7 MB)
+rux:   verified rust-std (29.3 MB)
+rux:   verified rustc (48.4 MB)
+rux: extracting
+rux: installed stable (rustc 1.99.1 (58cf8f9c3 2026-10-13))</code></pre></div><p class="note">Real output (v0.1.0)</p></div>
+</div></div></section>
+
+<section id="workflow"><div class="wrap">
+<div class="split rev reveal">
+<div>
+<p class="eyebrow">Workflow</p>
+<h2>Simplifies everyday development</h2>
+<p>One consistent set of verbs instead of remembering which cargo subcommand, flag or helper tool to reach for. rux runs everything inside the right toolchain, with the right build directory, automatically.</p>
+<ul class="ticks">
+<li><code>rux dev</code> &mdash; watch mode with compact diagnostics</li>
+<li><code>rux check</code> &mdash; <code>cargo fmt --check</code> and <code>cargo clippy --all-targets</code> in one pass</li>
+<li><code>rux build</code> / <code>test</code> / <code>run</code></li>
+<li><code>rux lint</code> / <code>fmt</code> / <code>add</code></li>
+</ul>
+</div>
+<div><div class="term"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>everyday</span></div>
+<pre><code><span class="p">$</span> rux new hello && cd hello
+<span class="p">$</span> rux add serde
+<span class="p">$</span> rux dev          <span class="d"># edit, save, see diagnostics</span>
+<span class="p">$</span> rux check        <span class="d"># fmt --check + clippy</span>
+<span class="p">$</span> rux test
+<span class="p">$</span> rux build --release</code></pre></div></div>
+</div></div></section>
+
+<section class="alt" id="cache"><div class="wrap">
+<p class="eyebrow">Build cache</p>
+<h2>Never drown in build artifacts again</h2>
+<p class="sec-lead">Cargo's <code>target/</code> directories grow to tens or hundreds of gigabytes. The author found <strong>130&nbsp;GB of target directories</strong> across their own projects, mostly left behind by AI agents building in many git worktrees. rux was built to fix exactly that.</p>
+<div class="grid c3 reveal">
+<div class="card"><h3>One managed store</h3><p>All build output lives in a single place, <code>~/.rux/targets</code>, instead of being scattered across every checkout on disk.</p></div>
+<div class="card"><h3>Shared across worktrees</h3><p>Every git worktree of the same repo shares one target directory, so a new worktree starts warm and does not add another full copy.</p></div>
+<div class="card"><h3>Stays under budget</h3><p>rux evicts least-recently-used entries automatically to stay under a size limit. The default is 40&nbsp;GB, and you can change it.</p></div>
+</div>
+<div class="split reveal" style="margin-top:40px">
+<div>
+<h3>Find it, then clean it</h3>
+<p><code>rux scan</code> is a read-only finder: point it at a directory and it lists existing cargo target directories and how big they are. <code>rux gc</code> evicts old entries from the managed store, and <code>--dry-run</code> shows what would go first.</p>
+</div>
+<div><div class="term"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>cleanup</span></div>
+<pre><code><span class="p">$</span> rux scan ~/code
+<span class="p">$</span> rux gc --dry-run
+<span class="p">$</span> rux gc --max 20GB</code></pre></div></div>
+</div>
+</div></section>
+
+<section id="agents"><div class="wrap">
+<div class="split reveal">
+<div>
+<p class="eyebrow">AI agents</p>
+<h2>Built for AI agents</h2>
+<p>Coding agents need output they can parse and cannot afford to wade through thousands of lines of compiler chatter. rux gives them both.</p>
+<ul class="ticks">
+<li><strong>Structured diagnostics.</strong> Every command takes <code>--json</code> and reports level, code, message, file, line and column.</li>
+<li><strong>MCP server.</strong> <code>rux mcp</code> speaks the Model Context Protocol over stdio and exposes check, build, test, lint, status and gc as tools.</li>
+<li><strong>Deterministic, bounded output.</strong> The same input gives the same shape of result, and responses stay a manageable size.</li>
+</ul>
+</div>
+<div><div class="term"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>agent workflow</span></div>
+<pre><code><span class="p">$</span> rux check --json
+{
+  <span class="b">"ok"</span>: <span class="a">false</span>,
+  <span class="b">"toolchain"</span>: <span class="a">"stable"</span>,
+  <span class="b">"steps"</span>: [
+    ...
+    {
+      <span class="b">"name"</span>: <span class="a">"clippy"</span>,
+      <span class="b">"ok"</span>: <span class="a">false</span>,
+      <span class="b">"errors"</span>: 1,
+      <span class="b">"warnings"</span>: 0,
+      <span class="b">"duration_ms"</span>: 78,
+      <span class="b">"diagnostics"</span>: [
+        {
+          <span class="b">"level"</span>: <span class="a">"error"</span>,
+          <span class="b">"code"</span>: <span class="a">"E0308"</span>,
+          <span class="b">"message"</span>: <span class="a">"mismatched types"</span>,
+          <span class="b">"file"</span>: <span class="a">"src/main.rs"</span>,
+          <span class="b">"line"</span>: 2,
+          <span class="b">"col"</span>: 22
+        }
+      ],
+      <span class="b">"diagnostics_truncated"</span>: false
+    }
+  ],
+  <span class="b">"duration_ms"</span>: 119
+}</code></pre></div><p class="note">Real output (v0.1.0)</p></div>
+</div></div></section>
+
+<section class="alt" id="showcase"><div class="wrap">
+<p class="eyebrow">Showcase</p>
+<h2>Everything you need in one tool</h2>
+<p class="sec-lead">A quick tour of the commands you will use most.</p>
+<div class="showcase reveal" data-tabs>
+<div class="tablist" role="tablist" aria-label="Command showcase">
+<button role="tab" type="button" aria-selected="true" aria-controls="sc-0">Dev</button><button role="tab" type="button" aria-selected="false" aria-controls="sc-1">Check</button><button role="tab" type="button" aria-selected="false" aria-controls="sc-2">Test</button><button role="tab" type="button" aria-selected="false" aria-controls="sc-3">Cache</button><button role="tab" type="button" aria-selected="false" aria-controls="sc-4">Agents</button>
+</div>
+<div class="tp" role="tabpanel" id="sc-0">
+<div><span class="nojs-label" style="padding-left:0">Dev</span><h3>rux dev</h3><p>Watch mode. rux runs <code>cargo check --all-targets</code> whenever files change and prints compact diagnostics, so you see mistakes while you are still looking at them.</p></div>
+<div><div class="term"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>rux dev</span></div>
+<pre><code><span class="p">$</span> rux dev</code></pre></div></div></div>
+<div class="tp" role="tabpanel" id="sc-1">
+<div><span class="nojs-label" style="padding-left:0">Check</span><h3>rux check</h3><p><code>cargo fmt --check</code> and <code>cargo clippy --all-targets</code> in one pass, with a pass/fail line per step. Clippy already type-checks, so there is no separate check step. Add <code>--fix</code> to apply formatting and clippy fixes, or <code>--json</code> for machines.</p></div>
+<div><div class="term"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>rux check</span></div>
+<pre><code><span class="p">$</span> rux check
+    Checking demo v0.1.0 (demo)
+<span class="r">error[E0308]</span>: mismatched types
+ <span class="d">--&gt;</span> src/main.rs:2:22
+  <span class="d">|</span>
+<span class="d">2 |</span>     let count: i32 = "three";
+  <span class="d">|</span>                <span class="d">---</span>   <span class="r">^^^^^^^</span> expected `i32`, found `&amp;str`
+  <span class="d">|</span>                <span class="d">|</span>
+  <span class="d">|</span>                <span class="d">expected due to this</span>
+
+<span class="g">&#10003;</span> fmt       <span class="d">(0.0s)</span>
+<span class="r">&#10007;</span> clippy   1 error, 0 warnings  <span class="d">(0.1s)</span></code></pre></div><p class="note">Real output (v0.1.0)</p></div></div>
+<div class="tp" role="tabpanel" id="sc-2">
+<div><span class="nojs-label" style="padding-left:0">Test</span><h3>rux test</h3><p>Runs your tests inside the resolved toolchain and shared build directory. If <code>cargo-nextest</code> is installed, rux uses it.</p></div>
+<div><div class="term"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>rux test</span></div>
+<pre><code><span class="p">$</span> rux test</code></pre></div></div></div>
+<div class="tp" role="tabpanel" id="sc-3">
+<div><span class="nojs-label" style="padding-left:0">Cache</span><h3>rux status / rux gc</h3><p>See how much of your budget is used, then evict least-recently-used entries when you want to, or let rux do it automatically after commands.</p></div>
+<div><div class="term"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>rux status</span></div>
+<pre><code><span class="p">$</span> rux status
+target     shared mode
+build data 76.1 MB of 40.0 GB budget
+
+Toolchains
+  stable   497.9 MB  1.99.1 (58cf8f9c3 2026-10-13)  (used just now)
+
+Build output
+  demo-25da744827bc         1.2 MB  used just now  ~/demo
+  Notify-Cli-57634c476abf  74.9 MB  used just now  ~/git/Notify-Cli
+
+<span class="p">$</span> rux gc --max 10MB --dry-run
+keeping Notify-Cli-57634c476abf (used recently)
+keeping demo-25da744827bc (used recently)
+freed 0 B; build data now 76.1 MB (budget 10.0 MB)</code></pre></div><p class="note">Real output (v0.1.0)</p></div></div>
+<div class="tp" role="tabpanel" id="sc-4">
+<div><span class="nojs-label" style="padding-left:0">Agents</span><h3>rux mcp</h3><p>Give an agent structured results through <code>--json</code>, or register the MCP server once and let it call tools directly.</p></div>
+<div><div class="term"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>rux --json</span></div>
+<pre><code><span class="p">$</span> rux check --json
+{
+  <span class="b">"ok"</span>: <span class="a">false</span>,
+  <span class="b">"toolchain"</span>: <span class="a">"stable"</span>,
+  <span class="b">"steps"</span>: [
+    ...
+    {
+      <span class="b">"name"</span>: <span class="a">"clippy"</span>,
+      <span class="b">"ok"</span>: <span class="a">false</span>,
+      <span class="b">"errors"</span>: 1,
+      <span class="b">"warnings"</span>: 0,
+      <span class="b">"duration_ms"</span>: 78,
+      <span class="b">"diagnostics"</span>: [
+        {
+          <span class="b">"level"</span>: <span class="a">"error"</span>,
+          <span class="b">"code"</span>: <span class="a">"E0308"</span>,
+          <span class="b">"message"</span>: <span class="a">"mismatched types"</span>,
+          <span class="b">"file"</span>: <span class="a">"src/main.rs"</span>,
+          <span class="b">"line"</span>: 2,
+          <span class="b">"col"</span>: 22
+        }
+      ],
+      <span class="b">"diagnostics_truncated"</span>: false
+    }
+  ],
+  <span class="b">"duration_ms"</span>: 119
+}</code></pre></div><p class="note">Real output (v0.1.0)</p></div></div>
+</div>
+</div></section>
+
+<section id="compat"><div class="wrap">
+<p class="eyebrow">Compatibility</p>
+<h2>Works with what you have</h2>
+<p class="sec-lead">rux orchestrates the tools you already know. It does not replace rustc and it does not fork the compiler.</p>
+<ul class="chips reveal" aria-label="Tools rux works with">
+<li>cargo</li><li>rustc</li><li>clippy</li><li>rustfmt</li><li>rust-analyzer</li><li>cargo-nextest</li><li>sccache</li>
+</ul>
+<div class="grid c3 reveal">
+<div class="card"><h3>Cargo compatible</h3><p>Your <code>Cargo.toml</code>, your crates.io dependencies and your lockfile are untouched. Drop rux in or out at any time.</p></div>
+<div class="card"><h3>Reads your pin file</h3><p>Understands <code>rust-toolchain.toml</code> (and the legacy <code>rust-toolchain</code>) the same way your teammates' tools do.</p></div>
+<div class="card"><h3>Uses sccache if present</h3><p>If sccache is installed, rux wires it up automatically. You can switch that off in config.</p></div>
+</div>
+</div></section>
+
+<section class="alt" id="status"><div class="wrap">
+<p class="eyebrow">Status</p>
+<h2>Early software, honestly</h2>
+<p class="sec-lead">rux is at version 0.1. Here is what you can rely on today and what is planned.</p>
+<div class="status reveal">
+<div class="card now"><h3>Works now</h3><ul>
+<li>Install and pin toolchains with checksum verification</li>
+<li>Toolchain resolution from env, project file, global default</li>
+<li>Managed, shared target store with LRU eviction</li>
+<li><code>scan</code>, <code>status</code>, <code>gc</code>, <code>doctor</code></li>
+<li>dev, check, build, test, lint, fmt, run, add, remove, new, clean</li>
+<li>JSON output and the MCP server</li>
+</ul></div>
+<div class="card next"><h3>Planned, not shipped</h3><ul>
+<li>Content-addressed, per-crate artifact cache</li>
+<li>A background build daemon</li>
+</ul>
+<p style="margin-top:14px">Today rux relies on Cargo's own fingerprinting inside the managed target directory. See <a href="docs/how-it-works.html">how it works</a> for why that is safe.</p></div>
+</div>
+</div></section>
+
+<section class="closing" id="oss"><div class="wrap reveal">
+<p class="eyebrow">Open source</p>
+<h2>Free and open source</h2>
+<p class="sec-lead" style="margin-left:auto;margin-right:auto">rux is MIT licensed and developed in the open by SpaceCorps and contributors. Try it on a project, and tell us what breaks.</p>
+<div class="cta"><a class="btn primary" href="docs/index.html">Get started</a><a class="btn" href="https://github.com/spacecorps/rux">View on GitHub</a></div>
+</div></section>
+</main>
+<footer class="site-footer"><div class="wrap">
+<div><a class="brand" href="index.html" style="font-size:1.1rem"><span class="mark" aria-hidden="true">r</span><span>rux</span></a>
+<p style="margin-top:10px">&copy; 2026 SpaceCorps and rux contributors. Released under the MIT License.</p></div>
+<nav aria-label="Footer">
+<a href="docs/index.html">Guide</a>
+<a href="docs/commands.html">Commands</a>
+<a href="docs/config.html">Config</a>
+<a href="docs/mcp.html">MCP</a>
+<a href="https://github.com/spacecorps/rux">GitHub</a>
+<a href="https://github.com/spacecorps/rux/blob/main/LICENSE">License</a>
+</nav></div></footer>
+</body></html>

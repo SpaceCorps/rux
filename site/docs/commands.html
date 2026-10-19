@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands — rux docs</title>
+<meta name="description" content="Reference for every rux command.">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="Commands — rux docs">
+<meta property="og:description" content="Reference for every rux command.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>document.documentElement.className+=' js'</script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="../index.html" aria-label="rux home"><span class="mark" aria-hidden="true">r</span><span>rux<span class="cur" aria-hidden="true">_</span></span></a>
+<nav class="nav" aria-label="Main">
+<a href="../docs/index.html">Guide</a>
+<a href="../docs/commands.html" aria-current="page">Commands</a>
+<a href="../docs/config.html">Config</a>
+<a href="../docs/mcp.html">MCP</a>
+<a class="gh" href="https://github.com/spacecorps/rux">GitHub</a>
+</nav></div></header>
+<main id="main"><div class="wrap docs"><aside class="sidebar"><nav aria-label="Documentation"><h4>Docs</h4><ul><li><a href="index.html">Getting started</a></li><li><a href="commands.html" aria-current="page">Commands</a></li><li><a href="config.html">Configuration</a></li><li><a href="mcp.html">MCP server</a></li><li><a href="how-it-works.html">How it works</a></li></ul></nav></aside><article class="prose">
+<h1>Commands</h1>
+<p class="lead">Every command that runs cargo uses the resolved toolchain and the managed target directory. Commands that produce diagnostics accept <code>--json</code>.</p>
+
+<h2>Toolchains</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Command</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>rux install [version]</code></td><td>Install a toolchain: <code>stable</code>, <code>beta</code>, <code>nightly</code>, an exact version like <code>1.85.0</code>, or a dated nightly like <code>nightly-2026-01-01</code>.</td></tr><tr><td><code>rux use &lt;version&gt;</code></td><td>Pin a version for the current project by writing <code>rust-toolchain.toml</code>. Installs it if missing.</td></tr><tr><td><code>rux default &lt;version&gt;</code></td><td>Set the global default toolchain.</td></tr><tr><td><code>rux list</code></td><td>List installed toolchains.</td></tr><tr><td><code>rux which [tool]</code></td><td>Print the resolved path of a tool.</td></tr><tr><td><code>rux uninstall &lt;version&gt;</code></td><td>Remove an installed toolchain.</td></tr></tbody></table></div>
+<p>Installed components are rustc, cargo, rust-std, clippy, rustfmt and rust-analyzer. Downloads come from <code>static.rust-lang.org</code> and are verified with the SHA-256 listed in the channel manifest.</p>
+
+<h2>Develop</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Command</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>rux dev</code></td><td>Watch mode. Runs <code>cargo check --all-targets</code> when files change and prints compact diagnostics.</td></tr><tr><td><code>rux check</code></td><td><code>cargo fmt --check</code> + <code>cargo clippy --all-targets</code> (clippy already type-checks, so there is no separate check step), with a pass/fail line per step. Exits 1 if a step fails. <code>--fix</code> applies fmt and <code>clippy --fix</code>. <code>--json</code> for structured output.</td></tr><tr><td><code>rux build [--release]</code></td><td>Build the project.</td></tr><tr><td><code>rux run</code></td><td>Build and run.</td></tr><tr><td><code>rux test</code></td><td>Run tests. Uses cargo-nextest when installed.</td></tr><tr><td><code>rux lint</code></td><td>Run clippy.</td></tr><tr><td><code>rux fmt</code></td><td>Format the code.</td></tr><tr><td><code>rux add &lt;crate&gt;</code></td><td>Add a dependency.</td></tr><tr><td><code>rux remove &lt;crate&gt;</code></td><td>Remove a dependency.</td></tr><tr><td><code>rux new &lt;name&gt;</code></td><td>Create a new project.</td></tr><tr><td><code>rux clean</code></td><td>Remove this project's directory from the managed store.</td></tr><tr><td><code>rux exec -- &lt;cmd&gt;</code></td><td>Run any command inside the resolved toolchain environment.</td></tr><tr><td><code>rux cargo &lt;args&gt;</code></td><td>Pass arguments straight through to cargo.</td></tr></tbody></table></div>
+<pre class="code"><code>rux check --json
+rux exec -- rustc --version
+rux cargo tree</code></pre>
+
+<h2>Cache and maintenance</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Command</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>rux status [--json]</code></td><td>Show store location, size used against budget, and installed toolchains.</td></tr><tr><td><code>rux gc [--max 40GB] [--dry-run] [--toolchains]</code></td><td>Evict least-recently-used entries to get under the budget. <code>--max</code> overrides the configured size, <code>--dry-run</code> only reports, <code>--toolchains</code> also removes toolchains idle for 60+ days (never the default).</td></tr><tr><td><code>rux scan &lt;path&gt; [--json] [--delete --yes]</code></td><td>Finder of cargo <code>target</code> directories under a path, with sizes. Read-only by default. <code>--delete</code> removes what it found and refuses to run without <code>--yes</code>.</td></tr><tr><td><code>rux env</code></td><td>Print shell exports (<code>PATH</code>, <code>CARGO_TARGET_DIR</code>) for the resolved toolchain. Use <code>eval "$(rux env)"</code> to get plain cargo in your shell.</td></tr><tr><td><code>rux doctor</code></td><td>Diagnose your setup.</td></tr><tr><td><code>rux mcp</code></td><td>Run the MCP server over stdio. See <a href='mcp.html'>MCP</a>.</td></tr><tr><td><code>rux completions &lt;shell&gt;</code></td><td>Print shell completions.</td></tr></tbody></table></div>
+
+<h2>JSON reports and exit codes</h2>
+<p>With <code>--json</code>, commands print one report: <code>ok</code>, <code>toolchain</code>, <code>steps</code> (each with <code>name</code>, <code>ok</code>, <code>errors</code>, <code>warnings</code>, <code>duration_ms</code>, <code>diagnostics</code>, <code>diagnostics_truncated</code> and optionally <code>output_tail</code>) and <code>duration_ms</code>. Diagnostics are deduplicated and capped at 50 per step. The exit code is 0 on success, 1 when a step failed (<code>ok</code> is false) and 2 for an error in rux itself.</p>
+<p>A diagnostic looks like this:</p>
+<pre class="code"><code>{"level":"error","code":"E0308","message":"mismatched types","file":"src/lib.rs","line":42,"col":9}</code></pre>
+<div class="pager"><a href="index.html">&larr; Getting started</a><a href="config.html">Configuration &rarr;</a></div></article></div></main><footer class="site-footer"><div class="wrap">
+<div><a class="brand" href="../index.html" style="font-size:1.1rem"><span class="mark" aria-hidden="true">r</span><span>rux</span></a>
+<p style="margin-top:10px">&copy; 2026 SpaceCorps and rux contributors. Released under the MIT License.</p></div>
+<nav aria-label="Footer">
+<a href="../docs/index.html">Guide</a>
+<a href="../docs/commands.html">Commands</a>
+<a href="../docs/config.html">Config</a>
+<a href="../docs/mcp.html">MCP</a>
+<a href="https://github.com/spacecorps/rux">GitHub</a>
+<a href="https://github.com/spacecorps/rux/blob/main/LICENSE">License</a>
+</nav></div></footer>
+</body></html>

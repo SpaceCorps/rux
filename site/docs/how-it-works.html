@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works — rux docs</title>
+<meta name="description" content="What rux does when you run a command, and where its files live.">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="How it works — rux docs">
+<meta property="og:description" content="What rux does when you run a command, and where its files live.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<script>document.documentElement.className+=' js'</script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="../index.html" aria-label="rux home"><span class="mark" aria-hidden="true">r</span><span>rux<span class="cur" aria-hidden="true">_</span></span></a>
+<nav class="nav" aria-label="Main">
+<a href="../docs/index.html">Guide</a>
+<a href="../docs/commands.html">Commands</a>
+<a href="../docs/config.html">Config</a>
+<a href="../docs/mcp.html">MCP</a>
+<a class="gh" href="https://github.com/spacecorps/rux">GitHub</a>
+</nav></div></header>
+<main id="main"><div class="wrap docs"><aside class="sidebar"><nav aria-label="Documentation"><h4>Docs</h4><ul><li><a href="index.html">Getting started</a></li><li><a href="commands.html">Commands</a></li><li><a href="config.html">Configuration</a></li><li><a href="mcp.html">MCP server</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li></ul></nav></aside><article class="prose">
+<h1>How it works</h1>
+<p class="lead">rux orchestrates cargo and the Rust toolchain. It does not replace the compiler.</p>
+<h2>Layout of ~/.rux</h2>
+<pre class="code"><code>~/.rux/
+  config.toml    your settings
+  toolchains/    installed Rust toolchains
+  targets/       managed build output (one dir per repo or project)
+  cache/         reserved for future cached artifacts
+  downloads/     downloaded archives</code></pre>
+<p><code>cache/</code> is reserved for future cached artifacts and already counts toward the size budget. Set <code>RUX_HOME</code> to put all of this somewhere else.</p>
+<h2>What happens when you run a command</h2>
+<ol>
+<li><strong>Resolve the toolchain</strong> using the order in <a href="config.html">Configuration</a>, installing it first if it is missing. Installs are guarded by a lock, so parallel agents do not race each other.</li>
+<li><strong>Set the environment:</strong> <code>PATH</code>, <code>RUSTC</code>, <code>CARGO_TARGET_DIR</code> and, when sccache is in use, <code>RUSTC_WRAPPER</code>.</li>
+<li><strong>Spawn cargo</strong> with that environment.</li>
+<li><strong>Parse cargo's JSON messages</strong> (deduplicated, capped at 50 per step) into compact or structured diagnostics.</li>
+<li><strong>Auto-GC:</strong> after build, check, test and run, a background GC evicts least-recently-used entries if the store is over budget. It is rate-limited to once per 10 minutes and never evicts entries used in the last 30 minutes.</li>
+</ol>
+<pre class="code"><code>rux exec -- env | grep -E 'CARGO_TARGET_DIR|RUSTC'</code></pre>
+<h2>Toolchain downloads</h2>
+<p>rux fetches the channel manifest and component archives from <code>static.rust-lang.org</code>, checks each archive against the SHA-256 in the manifest, and only then unpacks it into <code>toolchains/</code>.</p>
+<h2>Correctness</h2>
+<div class="callout"><p><strong>rux does not invent its own artifact cache keys in v0.1.</strong> It relies on Cargo's own fingerprinting inside the managed target directory. rux only decides which directory cargo uses and when old directories are deleted, so a cache hit is always one that cargo itself considers valid.</p></div>
+<p>Sharing a directory across worktrees of the same repository means cargo sees the same package ids and does its normal freshness checks. Eviction removes whole entries, and cargo rebuilds whatever is missing.</p>
+<h2>What is not built yet</h2>
+<p>A content-addressed per-crate artifact cache and a background build daemon are planned but not part of 0.1.</p>
+<div class="pager"><a href="mcp.html">&larr; MCP server</a><span></span></div></article></div></main><footer class="site-footer"><div class="wrap">
+<div><a class="brand" href="../index.html" style="font-size:1.1rem"><span class="mark" aria-hidden="true">r</span><span>rux</span></a>
+<p style="margin-top:10px">&copy; 2026 SpaceCorps and rux contributors. Released under the MIT License.</p></div>
+<nav aria-label="Footer">
+<a href="../docs/index.html">Guide</a>
+<a href="../docs/commands.html">Commands</a>
+<a href="../docs/config.html">Config</a>
+<a href="../docs/mcp.html">MCP</a>
+<a href="https://github.com/spacecorps/rux">GitHub</a>
+<a href="https://github.com/spacecorps/rux/blob/main/LICENSE">License</a>
+</nav></div></footer>
+</body></html>
