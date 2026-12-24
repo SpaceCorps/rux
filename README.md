@@ -1,7 +1,14 @@
-# rux
+# rux: Rust toolchain manager and build cache for people and AI agents
 
-**The unified toolchain for Rust.** One CLI for your toolchain, your build output
-and your everyday commands, built for humans and AI agents.
+[![CI](https://github.com/SpaceCorps/rux/actions/workflows/ci.yml/badge.svg)](https://github.com/SpaceCorps/rux/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Status: early](https://img.shields.io/badge/status-early%20(0.1)-orange)
+
+**rux is one command-line tool for Rust toolchains, build output and everyday Cargo commands.** It installs
+Rust without rustup, shares build output between git worktrees, and keeps `target/` directories
+from filling your disk. It works for people, and for AI agents through `--json` and MCP.
+
+[Install](#install) · [Commands](#commands) · [Configuration](#configuration) · [MCP server](#mcp) · [Free disk space](#cleaning-up-what-you-already-have)
 
 ```sh
 rux install stable      # built-in installer: no rustup needed
@@ -32,9 +39,14 @@ rux mcp                 # MCP server for AI agents
 ## Install
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/spacecorps/rux/main/install.sh | sh
-# or from source
-cargo install --git https://github.com/spacecorps/rux
+cargo install --git https://github.com/SpaceCorps/rux
+```
+
+There is no tagged release with prebuilt binaries yet. Once there is one, `install.sh` in this repository
+will download it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/SpaceCorps/rux/main/install.sh | sh
 ```
 
 ## Commands
@@ -102,6 +114,15 @@ a build daemon, Windows testing.
 
 Development: `cargo test` (unit + CLI tests), `cargo test -- --ignored` (downloads a
 real toolchain). Website sources are in `site/`.
+
+## Related projects
+
+- [DiskLens](https://github.com/SpaceCorps/DiskLens): see which folders fill your disk
+- [open-agents](https://github.com/SpaceCorps/open-agents): one interface over seven coding-agent CLIs, with memory between runs
+- [Claude Sessions CLI](https://github.com/SpaceCorps/Claude-Sessions-Cli): recover Claude desktop Code sessions after switching accounts
+- [Space3d](https://github.com/SpaceCorps/Space3d): cross-platform 3D game engine in Rust
+
+Built by [SpaceCorps](https://spacecorps.tech). More projects: [github.com/SpaceCorps](https://github.com/SpaceCorps).
 
 ## License
 
